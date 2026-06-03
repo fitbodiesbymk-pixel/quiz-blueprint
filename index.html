@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Funnel Blueprint Builder | BuiltByMK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --accent: #0D9488;
+      --accent-mid: #0F766E;
+      --accent-light: #CCFBF1;
+      --accent-text: #134E4A;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1C1C1C;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+    .fade-in { animation: fi .25s ease; }
+    @keyframes fi { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    /* Progress */
+    #progress-wrap { position:fixed; top:0; left:0; right:0; height:4px; background:var(--border); z-index:100; }
+    #progress-bar { height:100%; background:var(--accent); transition:width .35s ease; width:0%; }
+
+    /* Header */
+    .site-header { padding:32px 24px 24px; text-align:center; background:var(--card); border-bottom:1px solid var(--border); }
+    .site-header .logo { font-family:'DM Sans',sans-serif; font-size:.7rem; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+    .site-header h1 { font-size:clamp(1.5rem,5vw,2rem); color:#0D1B2E; line-height:1.2; margin-bottom:8px; }
+    .site-header p { color:var(--muted); font-size:.9rem; max-width:480px; margin:0 auto; line-height:1.6; }
+
+    /* Step label */
+    .step-label { text-align:center; padding:18px 16px 0; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); }
+
+    /* Card */
+    #app { padding:0 16px 60px; }
+    .card { background:var(--card); border-radius:16px; padding:28px 24px; border:1px solid var(--border); box-shadow:0 2px 12px rgba(0,0,0,.05); max-width:640px; margin:20px auto 0; }
+    .card-title { font-size:1.5rem; color:#0D1B2E; margin-bottom:8px; line-height:1.3; }
+    .card-sub { font-size:.9rem; color:var(--muted); margin-bottom:26px; line-height:1.6; }
+
+    /* Back button */
+    .btn-back { background:none; border:none; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:.88rem; cursor:pointer; padding:0; display:flex; align-items:center; gap:5px; margin-bottom:18px; }
+    .btn-back:hover { color:var(--text); }
+
+    /* Type picker */
+    .type-opt { border:2px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:10px; cursor:pointer; display:flex; align-items:flex-start; gap:14px; transition:border-color .15s, background .15s; }
+    .type-opt:hover { border-color:var(--accent); background:#F0FDFA; }
+    .type-opt.selected { border-color:var(--accent); background:var(--accent-light); }
+    .type-opt .radio { width:18px; height:18px; border:2px solid var(--border); border-radius:50%; flex-shrink:0; margin-top:3px; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+    .type-opt.selected .radio { border-color:var(--accent); background:var(--accent); }
+    .type-opt.selected .radio::after { content:''; width:6px; height:6px; background:#fff; border-radius:50%; display:block; }
+    .type-label { font-weight:700; font-size:.95rem; color:#0D1B2E; margin-bottom:3px; }
+    .type-desc { font-size:.84rem; color:var(--muted); line-height:1.5; }
+
+    /* Inputs */
+    .field { margin-bottom:20px; }
+    label { display:block; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:6px; }
+    input[type=text], textarea { width:100%; background:#F9FAFB; border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; font-family:'DM Sans',sans-serif; font-size:.95rem; color:var(--text); outline:none; transition:border-color .15s; resize:none; }
+    input[type=text]:focus, textarea:focus { border-color:var(--accent); background:#fff; }
+    .char-count { text-align:right; font-size:.72rem; color:var(--muted); margin-top:4px; }
+    .char-count.over { color:#EF4444; }
+    .field-hint { font-size:.78rem; color:var(--muted); font-style:italic; margin-top:5px; line-height:1.5; }
+
+    /* Question blocks */
+    .q-block { border:1.5px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px; }
+    .q-block-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent); margin-bottom:6px; }
+    .q-block-hint { font-size:.8rem; color:var(--muted); margin-bottom:14px; line-height:1.5; }
+    .answer-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+    .answer-pill { width:26px; height:26px; border-radius:8px; background:var(--accent-light); color:var(--accent-text); font-size:.72rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+    /* Example box */
+    .example-toggle { background:none; border:none; color:var(--accent); font-family:'DM Sans',sans-serif; font-size:.85rem; font-weight:600; cursor:pointer; padding:0; margin-bottom:16px; display:flex; align-items:center; gap:6px; }
+    .example-box { background:#F0FDFA; border:1px solid #99F6E4; border-radius:10px; padding:16px; margin-bottom:20px; }
+    .example-box-label { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent-text); margin-bottom:10px; }
+    .ex-q { font-size:.85rem; font-weight:600; color:#0D1B2E; margin-bottom:5px; margin-top:12px; }
+    .ex-q:first-of-type { margin-top:0; }
+    .ex-a { font-size:.82rem; color:var(--accent-text); line-height:1.5; margin-bottom:2px; }
+
+    /* Path blocks */
+    .path-block { border:1.5px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px; }
+    .path-block-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent); margin-bottom:16px; }
+
+    /* Buttons */
+    .btn-primary { background:var(--accent); color:#fff; font-family:'DM Sans',sans-serif; font-weight:700; font-size:1rem; padding:15px 28px; border-radius:10px; border:none; cursor:pointer; width:100%; transition:background .15s, transform .15s; letter-spacing:.2px; margin-top:24px; }
+    .btn-primary:hover { background:var(--accent-mid); transform:translateY(-1px); }
+    .error-msg { color:#EF4444; font-size:.83rem; margin-top:8px; display:none; }
+    .error-msg.show { display:block; }
+
+    /* Blueprint */
+    .bp-wrap { max-width:640px; margin:0 auto; padding:0 16px 80px; }
+    .bp-header { text-align:center; padding:32px 0 24px; }
+    .bp-header .bp-eyebrow { font-size:.7rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+    .bp-header h2 { font-size:2rem; color:#0D1B2E; margin-bottom:6px; }
+    .bp-header p { color:var(--muted); font-size:.85rem; }
+    .bp-section { background:var(--card); border-radius:14px; padding:24px; margin-bottom:14px; border:1px solid var(--border); }
+    .bp-section-label { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent); margin-bottom:14px; }
+    .bp-transformation { font-family:'Playfair Display',serif; font-size:1.2rem; color:#0D1B2E; line-height:1.5; }
+    .bp-q-label { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin-bottom:5px; margin-top:16px; }
+    .bp-q-label:first-of-type { margin-top:0; }
+    .bp-q-text { font-weight:700; font-size:.95rem; color:#0D1B2E; margin-bottom:8px; }
+    .bp-a-row { display:flex; align-items:flex-start; gap:8px; margin-bottom:5px; }
+    .bp-a-pill { width:22px; height:22px; border-radius:6px; background:var(--accent-light); color:var(--accent-text); font-size:.7rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+    .bp-a-text { font-size:.88rem; color:var(--text); line-height:1.5; }
+    .path-card { border-radius:10px; padding:16px; margin-bottom:12px; }
+    .path-card:last-child { margin-bottom:0; }
+    .path-card-1 { background:#F0FDFA; border:1px solid #99F6E4; }
+    .path-card-2 { background:#FFF7ED; border:1px solid #FED7AA; }
+    .path-card-name { font-weight:700; font-size:.93rem; color:#0D1B2E; margin-bottom:8px; }
+    .path-card-mirror { font-size:.85rem; color:#374151; line-height:1.6; margin-bottom:6px; }
+    .path-card-reframe { font-size:.85rem; color:var(--accent-text); font-style:italic; line-height:1.5; margin-bottom:6px; }
+    .path-card-next { font-size:.85rem; font-weight:600; color:var(--accent); }
+    .bp-cta-box { background:#0D1B2E; border-radius:14px; padding:32px 24px; text-align:center; margin-top:8px; }
+    .bp-cta-eyebrow { color:rgba(255,255,255,.5); font-size:.7rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+    .bp-cta-box h3 { font-family:'Playfair Display',serif; color:#fff; font-size:1.4rem; line-height:1.3; margin-bottom:10px; }
+    .bp-cta-sub { color:rgba(255,255,255,.55); font-size:.85rem; line-height:1.6; margin-bottom:22px; }
+    .bp-cta-btn { display:inline-block; background:var(--accent); color:#fff; font-weight:700; font-size:.95rem; padding:14px 28px; border-radius:10px; text-decoration:none; transition:background .15s; }
+    .bp-cta-btn:hover { background:var(--accent-mid); }
+    .bp-footer { text-align:center; padding:24px 0 0; font-size:.75rem; color:var(--muted); }
+    .bp-footer a { color:var(--accent); text-decoration:none; }
+
+    @media(max-width:480px) {
+      .card { padding:22px 18px; }
+      .card-title { font-size:1.3rem; }
+      .bp-header h2 { font-size:1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<header class="site-header">
+  <p class="logo">BuiltByMK</p>
+  <h1>Quiz Funnel Blueprint Builder</h1>
+  <p>Map your quiz from scratch — questions, results, and the copy that converts.</p>
+</header>
+
+<div id="step-label" class="step-label"></div>
+<div id="app"></div>
+
+<script>
+var S = {
+  type: null,
+  transformation: '',
+  audience: '',
+  questions: [
+    { q: '', a: ['','',''] },
+    { q: '', a: ['','',''] },
+    { q: '', a: ['','',''] }
+  ],
+  paths: [
+    { name:'', mirror:'', reframe:'', next:'' },
+    { name:'', mirror:'', reframe:'', next:'' }
+  ],
+  cta: ''
+};
+
+var step = 1;
+var showEx = false;
+
+var TD = {
+  A: {
+    label: 'I have a done-for-you program.',
+    desc:  "It's ready. I just need to find the people who actually need it.",
+    tPlaceholder: 'e.g. I help busy women finally get results from the nutrition plan they already have.',
+    aPlaceholder: "e.g. Women over 40 who've invested in a program but haven't seen results yet.",
+    ex: [
+      { q: 'When it comes to following your nutrition plan consistently, which feels most true?',
+        a: ["I know I should be — I just haven't really started yet", "I've tried but nothing has stuck longer than a few weeks", "I have a plan. I just can't seem to follow through on it."] },
+      { q: 'How would you describe your eating habits right now?',
+        a: ['Honestly, all over the place — no real structure', 'Making some good choices but falling apart by the weekend', 'Following a plan most of the time but not seeing the results I expected'] },
+      { q: 'What would feel like a real win for you in the next 90 days?',
+        a: ['To finally feel like I have some kind of routine in place', 'To stop starting over every Monday', "To actually see my body change — not just feel like I'm trying"] }
+    ]
+  },
+  B: {
+    label: "I've started a business.",
+    desc:  "I'm showing up online but the right people aren't finding me.",
+    tPlaceholder: 'e.g. I help female coaches attract their first paying clients using Instagram.',
+    aPlaceholder: 'e.g. New coaches who are posting consistently but not converting followers into clients.',
+    ex: [
+      { q: 'When it comes to attracting clients online, which feels most true right now?',
+        a: ["I'm not sure where to start or what to say", "I'm showing up but I can't seem to reach the right people", "I'm getting engagement — just not from people who want to buy"] },
+      { q: 'How consistent is your online presence right now?',
+        a: ['I post occasionally when I remember', "I show up a few times a week but without a clear strategy", "I'm consistent — I just don't know if it's working"] },
+      { q: 'What would make the biggest difference to your business in the next 90 days?',
+        a: ["Knowing exactly who I'm talking to and what to say", 'Having a clear content plan that actually attracts clients', "Converting the audience I've already built into paying clients"] }
+    ]
+  },
+  C: {
+    label: 'I have an idea.',
+    desc:  "I know I need to be online but I genuinely don't know where to begin.",
+    tPlaceholder: 'e.g. I help women over 40 feel confident in their body without a complicated plan.',
+    aPlaceholder: "e.g. Women in their 40s and 50s who know they need to make a change but don't know how to start.",
+    ex: [
+      { q: 'When it comes to building your online presence, which feels most true?',
+        a: ["I don't know where to start — it all feels overwhelming", "I've looked into it but haven't taken any real steps yet", "I've started something but I'm not sure if I'm doing it right"] },
+      { q: 'How clear are you right now on who you help and what you offer?',
+        a: ['Honestly — not very clear at all', "I have a rough idea but I can't quite articulate it yet", "I know what I do — I just don't know how to communicate it online"] },
+      { q: 'What would feel like real progress for you in the next 90 days?',
+        a: ['Having a clear idea of what my business actually is', 'Having something live — even something simple', 'Having a page or tool that brings the right people to me'] }
+    ]
+  }
+};
+
+// ── UTILS ──────────────────────────────────────────────────────
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function updateProgress() {
+  var pct = Math.min((step / 4) * 100, 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  var lbl = document.getElementById('step-label');
+  if (step <= 4) lbl.textContent = 'Step ' + step + ' of 4';
+  else lbl.textContent = '';
+}
+
+// ── RENDER ─────────────────────────────────────────────────────
+function render() {
+  updateProgress();
+  var app = document.getElementById('app');
+  if      (step === 1) app.innerHTML = renderStep1();
+  else if (step === 2) app.innerHTML = renderStep2();
+  else if (step === 3) app.innerHTML = renderStep3();
+  else if (step === 4) app.innerHTML = renderStep4();
+  else                 renderBlueprint();
+  window.scrollTo(0,0);
+}
+
+// ── STEP 1 — type picker ───────────────────────────────────────
+function renderStep1() {
+  var h = '<div class="card fade-in">';
+  h += '<h2 class="card-title">Where are you starting from?</h2>';
+  h += '<p class="card-sub">Pick the one that sounds most like you right now.</p>';
+  ['A','B','C'].forEach(function(t) {
+    var d = TD[t];
+    var sel = S.type === t ? ' selected' : '';
+    h += '<div class="type-opt'+sel+'" onclick="pickType(\''+t+'\')">';
+    h += '<div class="radio"></div>';
+    h += '<div><div class="type-label">'+d.label+'</div><div class="type-desc">'+d.desc+'</div></div>';
+    h += '</div>';
+  });
+  h += '<button class="btn-primary" onclick="goNext1()">Next →</button>';
+  h += '<p id="e1" class="error-msg">Pick one to continue.</p>';
+  h += '</div>';
+  return h;
+}
+
+function pickType(t) {
+  S.type = t;
+  document.querySelectorAll('.type-opt').forEach(function(el,i){ el.classList.toggle('selected',['A','B','C'][i]===t); });
+}
+
+function goNext1() {
+  if (!S.type) { document.getElementById('e1').classList.add('show'); return; }
+  step = 2; render();
+}
+
+// ── STEP 2 — transformation ────────────────────────────────────
+function renderStep2() {
+  var d = TD[S.type];
+  var h = '<div class="card fade-in">';
+  h += '<button class="btn-back" onclick="step=1;render();">← Back</button>';
+  h += '<h2 class="card-title">What do you actually do?</h2>';
+  h += '<p class="card-sub">Not your job title. Not your method. The actual before and after.</p>';
+
+  h += '<div class="field">';
+  h += '<label>The transformation you deliver</label>';
+  h += '<textarea id="tf" rows="2" maxlength="150" placeholder="'+esc(d.tPlaceholder)+'" oninput="cc(\'tf\',150)">'+esc(S.transformation)+'</textarea>';
+  h += '<div class="char-count" id="cc-tf">'+S.transformation.length+' / 150</div>';
+  h += '<p class="field-hint">If you\'re struggling to keep it short, come back to this once you\'ve worked through the rest.</p>';
+  h += '</div>';
+
+  h += '<div class="field">';
+  h += '<label>Who specifically is this for?</label>';
+  h += '<textarea id="au" rows="2" maxlength="120" placeholder="'+esc(d.aPlaceholder)+'" oninput="cc(\'au\',120)">'+esc(S.audience)+'</textarea>';
+  h += '<div class="char-count" id="cc-au">'+S.audience.length+' / 120</div>';
+  h += '<p class="field-hint">The more specific, the sharper your quiz becomes.</p>';
+  h += '</div>';
+
+  h += '<button class="btn-primary" onclick="goNext2()">Next →</button>';
+  h += '<p id="e2" class="error-msg">Fill in both fields to continue.</p>';
+  h += '</div>';
+  return h;
+}
+
+function cc(id, max) {
+  var el = document.getElementById(id);
+  var cl = document.getElementById('cc-'+id);
+  if (!el||!cl) return;
+  cl.textContent = el.value.length+' / '+max;
+  cl.classList.toggle('over', el.value.length > max);
+}
+
+function goNext2() {
+  var t = (document.getElementById('tf')||{}).value||'';
+  var a = (document.getElementById('au')||{}).value||'';
+  if (!t.trim()||!a.trim()) { document.getElementById('e2').classList.add('show'); return; }
+  S.transformation = t.trim();
+  S.audience = a.trim();
+  step = 3; render();
+}
+
+// ── STEP 3 — questions ─────────────────────────────────────────
+function renderStep3() {
+  var d = TD[S.type];
+  var h = '<div class="card fade-in">';
+  h += '<button class="btn-back" onclick="saveQPartial();step=2;render();">← Back</button>';
+  h += '<h2 class="card-title">Build your 3 questions.</h2>';
+  h += '<p class="card-sub">Each question reveals where your ideal client is right now. Not a test — just an honest look at their situation.</p>';
+
+  h += '<button class="example-toggle" onclick="toggleEx()">';
+  h += '<svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+  h += '<span>'+(showEx ? 'Hide example' : 'Show me a worked example')+'</span>';
+  h += '</button>';
+
+  if (showEx) {
+    h += '<div class="example-box">';
+    h += '<div class="example-box-label">Worked example — based on your niche</div>';
+    d.ex.forEach(function(ex,qi) {
+      h += '<p class="ex-q">Q'+(qi+1)+': '+esc(ex.q)+'</p>';
+      ex.a.forEach(function(ans,ai){ h += '<p class="ex-a">'+['A','B','C'][ai]+'. '+esc(ans)+'</p>'; });
+    });
+    h += '</div>';
+  }
+
+  var qLabels = ['Awareness Question','Behaviour Question','Desire Question'];
+  var qHints  = [
+    "Where are they mentally? Do they know they have a problem, or are they still figuring it out?",
+    "What are they actually doing — or not doing — right now?",
+    "What do they want most? This is where you find out if they're your person."
+  ];
+
+  for (var qi=0; qi<3; qi++) {
+    var q = S.questions[qi];
+    h += '<div class="q-block">';
+    h += '<div class="q-block-label">Question '+(qi+1)+' — '+qLabels[qi]+'</div>';
+    h += '<p class="q-block-hint">'+qHints[qi]+'</p>';
+    h += '<div class="field" style="margin-bottom:14px;">';
+    h += '<label>Your question</label>';
+    h += '<input type="text" id="q'+qi+'" value="'+esc(q.q)+'" placeholder="Write your question here..." />';
+    h += '</div>';
+    ['A','B','C'].forEach(function(letter,ai) {
+      h += '<div class="answer-row">';
+      h += '<div class="answer-pill">'+letter+'</div>';
+      h += '<input type="text" id="q'+qi+'a'+ai+'" value="'+esc(q.a[ai])+'" placeholder="Answer option '+letter+'..." />';
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+
+  h += '<button class="btn-primary" onclick="goNext3()">Next →</button>';
+  h += '<p id="e3" class="error-msg">Fill in all three questions and their answer options to continue.</p>';
+  h += '</div>';
+  return h;
+}
+
+function toggleEx() {
+  saveQPartial();
+  showEx = !showEx;
+  document.getElementById('app').innerHTML = renderStep3();
+}
+
+function saveQPartial() {
+  for (var qi=0; qi<3; qi++) {
+    var qEl = document.getElementById('q'+qi);
+    if (qEl) S.questions[qi].q = qEl.value;
+    for (var ai=0; ai<3; ai++) {
+      var aEl = document.getElementById('q'+qi+'a'+ai);
+      if (aEl) S.questions[qi].a[ai] = aEl.value;
+    }
+  }
+}
+
+function goNext3() {
+  saveQPartial();
+  for (var qi=0; qi<3; qi++) {
+    if (!S.questions[qi].q.trim()) { document.getElementById('e3').classList.add('show'); return; }
+    for (var ai=0; ai<3; ai++) {
+      if (!S.questions[qi].a[ai].trim()) { document.getElementById('e3').classList.add('show'); return; }
+    }
+  }
+  step = 4; render();
+}
+
+// ── STEP 4 — result paths ──────────────────────────────────────
+function renderStep4() {
+  var h = '<div class="card fade-in">';
+  h += '<button class="btn-back" onclick="step=3;render();">← Back</button>';
+  h += '<h2 class="card-title">Map your two result paths.</h2>';
+  h += '<p class="card-sub">Mostly A\'s land on Path 1. Mostly B\'s and C\'s land on Path 2. Each path needs a name, a mirror, a reframe, and a next step.</p>';
+
+  var pLabels = ["Path 1 — Mostly A's (earliest stage)", "Path 2 — Mostly B's & C's (further along)"];
+  for (var pi=0; pi<2; pi++) {
+    var p = S.paths[pi];
+    h += '<div class="path-block">';
+    h += '<div class="path-block-label">'+pLabels[pi]+'</div>';
+
+    h += '<div class="field">';
+    h += '<label>Path name</label>';
+    h += '<input type="text" id="p'+pi+'n" value="'+esc(p.name)+'" placeholder="e.g. You\'re at the starting line — and that\'s exactly right." />';
+    h += '<p class="field-hint">Short, specific. Makes them feel seen.</p>';
+    h += '</div>';
+
+    h += '<div class="field">';
+    h += '<label>The mirror</label>';
+    h += '<textarea id="p'+pi+'m" rows="3" placeholder="Describe their situation so accurately they think you\'ve been watching them...">'+esc(p.mirror)+'</textarea>';
+    h += '<p class="field-hint">2–3 sentences. No judgment. Just recognition.</p>';
+    h += '</div>';
+
+    h += '<div class="field">';
+    h += '<label>The reframe</label>';
+    h += '<input type="text" id="p'+pi+'r" value="'+esc(p.reframe)+'" placeholder="e.g. Starting is the hardest part. Once you have a structure that fits your life, the rest follows." />';
+    h += '<p class="field-hint">One line that shifts their perspective.</p>';
+    h += '</div>';
+
+    h += '<div class="field">';
+    h += '<label>Next step</label>';
+    h += '<input type="text" id="p'+pi+'s" value="'+esc(p.next)+'" placeholder="e.g. [Your program name] was built for exactly where you are." />';
+    h += '<p class="field-hint">Soft and honest. No hard sell.</p>';
+    h += '</div>';
+
+    h += '</div>';
+  }
+
+  h += '<div class="field">';
+  h += '<label>Your CTA — what do you want them to do next?</label>';
+  h += '<input type="text" id="cta" value="'+esc(S.cta)+'" placeholder="e.g. Book a free 20-min call / DM me the word READY / Visit [link]" />';
+  h += '</div>';
+
+  h += '<button class="btn-primary" onclick="goNext4()">Generate My Blueprint →</button>';
+  h += '<p id="e4" class="error-msg">Fill in all fields to generate your blueprint.</p>';
+  h += '</div>';
+  return h;
+}
+
+function goNext4() {
+  var valid = true;
+  for (var pi=0; pi<2; pi++) {
+    var n = (document.getElementById('p'+pi+'n')||{}).value||'';
+    var m = (document.getElementById('p'+pi+'m')||{}).value||'';
+    var r = (document.getElementById('p'+pi+'r')||{}).value||'';
+    var s = (document.getElementById('p'+pi+'s')||{}).value||'';
+    if (!n.trim()||!m.trim()||!r.trim()||!s.trim()) { valid=false; break; }
+    S.paths[pi] = { name:n.trim(), mirror:m.trim(), reframe:r.trim(), next:s.trim() };
+  }
+  var cta = (document.getElementById('cta')||{}).value||'';
+  if (!cta.trim()) valid = false;
+  if (!valid) { document.getElementById('e4').classList.add('show'); return; }
+  S.cta = cta.trim();
+  step = 5; render();
+}
+
+// ── BLUEPRINT ──────────────────────────────────────────────────
+function renderBlueprint() {
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('step-label').textContent = '';
+
+  var today = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+  var h = '<div class="bp-wrap fade-in">';
+
+  h += '<div class="bp-header">';
+  h += '<p class="bp-eyebrow">Your Blueprint is Ready</p>';
+  h += '<h2>Quiz Funnel Blueprint</h2>';
+  h += '<p>Generated '+today+' · BuiltByMK</p>';
+  h += '</div>';
+
+  // Offer
+  h += '<div class="bp-section">';
+  h += '<div class="bp-section-label">Your Offer</div>';
+  h += '<p class="bp-transformation">'+esc(S.transformation)+'</p>';
+  h += '<p style="font-size:.85rem;color:var(--muted);margin-top:8px;line-height:1.5;"><strong>For:</strong> '+esc(S.audience)+'</p>';
+  h += '</div>';
+
+  // Quiz
+  h += '<div class="bp-section">';
+  h += '<div class="bp-section-label">Your Quiz</div>';
+  h += '<p style="font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;">Suggested title</p>';
+  h += '<p style="font-family:\'Playfair Display\',serif;font-size:1.1rem;color:#0D1B2E;line-height:1.4;margin-bottom:20px;">"How ready are you to get results — and what\'s actually in the way?"</p>';
+  var qLabs = ['Awareness','Behaviour','Desire'];
+  S.questions.forEach(function(q,qi) {
+    h += '<p class="bp-q-label">Q'+(qi+1)+' — '+qLabs[qi]+'</p>';
+    h += '<p class="bp-q-text">'+esc(q.q)+'</p>';
+    q.a.forEach(function(ans,ai) {
+      h += '<div class="bp-a-row"><div class="bp-a-pill">'+['A','B','C'][ai]+'</div><span class="bp-a-text">'+esc(ans)+'</span></div>';
+    });
+    if (qi<2) h += '<div style="height:12px;"></div>';
+  });
+  h += '</div>';
+
+  // Result paths
+  h += '<div class="bp-section">';
+  h += '<div class="bp-section-label">Your Result Paths</div>';
+  S.paths.forEach(function(p,pi) {
+    h += '<div class="path-card path-card-'+(pi+1)+'">';
+    h += '<div class="path-card-name">'+(pi===0?"Path 1 — Mostly A's: ":"Path 2 — Mostly B's & C's: ")+esc(p.name)+'</div>';
+    h += '<p class="path-card-mirror">'+esc(p.mirror)+'</p>';
+    h += '<p class="path-card-reframe">'+esc(p.reframe)+'</p>';
+    h += '<p class="path-card-next">→ '+esc(p.next)+'</p>';
+    h += '</div>';
+  });
+  h += '</div>';
+
+  // CTA
+  h += '<div class="bp-section">';
+  h += '<div class="bp-section-label">Your Next Step CTA</div>';
+  h += '<p style="font-size:1rem;font-weight:600;color:#0D1B2E;">'+esc(S.cta)+'</p>';
+  h += '</div>';
+
+  // BuiltByMK pitch
+  h += '<div class="bp-cta-box">';
+  h += '<p class="bp-cta-eyebrow">Want this built for you?</p>';
+  h += '<h3>You\'ve got the blueprint.<br>Now let\'s make it live.</h3>';
+  h += '<p class="bp-cta-sub">I build quiz funnels like this — designed, built, and ready to convert. No tech headache. No guesswork. Just a live tool that works.</p>';
+  h += '<a href="https://fitbodiesbymk-pixel.github.io/builtbymk/" target="_blank" rel="noopener" class="bp-cta-btn">Let\'s talk →</a>';
+  h += '</div>';
+
+  h += '<div class="bp-footer">Built using the Quiz Funnel Blueprint Builder · <a href="https://fitbodiesbymk-pixel.github.io/builtbymk/">BuiltByMK</a></div>';
+
+  h += '</div>';
+  document.getElementById('app').innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
